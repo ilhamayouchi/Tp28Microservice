@@ -1,26 +1,54 @@
-# TP SonarQube - Student_class
+# TP 28 : SonarQube (local) — Analyse d’un projet Java Maven, lecture Quality Gate et issues
 
-Prerequis : Docker Desktop demarre, JDK 17+, Maven installe.
+## Architecture du projet : 
+<img width="305" height="421" alt="image" src="https://github.com/user-attachments/assets/b16ba219-c48c-40e6-af2e-4c30b026bef8" />
 
-1. Dans CMD, executer `start-sonarqube.cmd`. Si le conteneur existe deja, utiliser `docker start sonarqube`.
-2. Verifier `docker ps` et `docker logs -f sonarqube`. Attendre que le serveur soit pret.
-3. Ouvrir http://localhost:9000 (admin/admin initialement), changer le mot de passe.
-4. Projects > Create project > Local project / Manually. Nom et cle : Student_class. Branche main si demandee.
-5. Choisir Locally, generer un token de projet (30 jours), puis choisir Maven.
-6. Dans CMD, dans ce dossier (pom.xml present), executer :
+## 1. Démarrage de SonarQube
+
+```bash
+docker volume create sonarqube_data
+docker volume create sonarqube_logs
+docker volume create sonarqube_extensions
+```
+
+```bash
+docker run -d --name sonarqube -p 9000:9000 -v sonarqube_data:/opt/sonarqube/data -v sonarqube_logs:/opt/sonarqube/logs -v sonarqube_extensions:/opt/sonarqube/extensions sonarqube:lts-community
+```
+
+Accéder à : http://localhost:9000
+
+## 2. Configuration du projet
+
+- Créer le projet `Student_class`.
+- Choisir l'analyse locale (Locally).
+- Générer un token.
+- Sélectionner Maven.
+
+## 3. Analyse du projet
+
+Exécuter les commandes suivantes dans CMD :
 
 ```cmd
 set SONAR_TOKEN=VOTRE_TOKEN
 mvn clean verify sonar:sonar -Dsonar.projectKey=Student_class -Dsonar.host.url=http://localhost:9000
-set SONAR_TOKEN=
 ```
 
-Ne jamais publier le token. Le rapport JaCoCo est genere dans target/site/jacoco/jacoco.xml.
-7. Ouvrir Projects > Student_class. Examiner Overview, Issues, Security Hotspots, Measures, Code et Activity. Noter les valeurs reelles et expliquer le Quality Gate. Un BUILD SUCCESS ne garantit pas un Quality Gate Passed.
-8. Ajouter des tests pour result(), les noms invalides et les notes limites, puis relancer l'analyse et comparer.
+## 4. Résultats de l'analyse
 
-Captures : Docker, creation du projet, terminal apres analyse, Overview, Issues, Measures. Ne pas afficher le token.
+SonarQube permet de consulter les indicateurs suivants :
 
-Depannage : 401 = verifier token ; connection refused = verifier conteneur et port ; Maven introuvable = installer Maven et configurer PATH. Si port 9000 occupe, modifier le mapping Docker en 9001:9000 et l'URL en localhost:9001. Si le tag Docker du TP est indisponible, choisir un tag Community compatible et documenter ce changement.
+- Quality Gate
+- Bugs
+- Vulnérabilités
+- Code Smells
+- Security Hotspots
+- Couverture des tests
+- Duplication du code
+- 
+### Création du projet SonarQube
 
-Les resultats et la detection des code smells dependent de la version et du profil SonarQube. Aucun resultat reel n'est fourni.
+<img width="1139" height="913" alt="Gn0EXDyA4gnjVdJbrWEBYW88QICieIJy-npmPE0Oh6byC04Y8mS2Gh0c4iEosZedihEsK9t-2CPONTuGJ6P38rVExVqgwCmwpbp6Z67MbcNK6eEB2RohAKXmw8waWs95-Ux6vGKaVJ-Nzl0k2tPL85AasqtPfVIl-k0vRZd5usB0n-AOqIiWzHvfu_NdffpN" src="https://github.com/user-attachments/assets/f5d1feae-8af9-4fc2-8186-a992a1323934" />
+
+### Tableau de bord SonarQube
+
+<img width="2494" height="1378" alt="wxeFJantV8s-Mw2TSafHR055DBRvw-KYuxuSOekEy2tledLLsqOUmPfD970ns6kJEXn_iYXO_AYtUZCj9Vc9hFTYf3t22pHuw747crOSaUkrwA5Qx9YBW72EK9Xcv549UW384JVwSXK5VJNfR26SOGx2uCPC-7T6EMSqDyyCpimwoSKU9NAExElUpCi4bUaM" src="https://github.com/user-attachments/assets/0284f651-803f-484d-9d3f-5e6ffcb734d2" />
